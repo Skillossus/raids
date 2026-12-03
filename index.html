@@ -425,7 +425,7 @@
 <div class="frame" id="frame">
   <div class="eyebrow">Wise Old Man &middot; OSRS</div>
   <h1>Raid KC Lookup</h1>
-  <p class="subtitle">Chambers, Theatre, and Tombs kill counts, at a glance.</p>
+  <p class="subtitle">Chambers, Theatre, Tombs, and Fractured Archive kill counts, at a glance.</p>
 
   <div class="panel">
     <div class="search-row">
@@ -445,6 +445,7 @@
     <div class="kc-line"><span class="kc-label">&nbsp;&nbsp;Hard Mode</span><span class="kc-value" id="tobHm">0</span></div>
     <div class="kc-line"><span class="kc-label">Tombs of Amascut</span><span class="kc-value" id="toa">0</span></div>
     <div class="kc-line"><span class="kc-label">&nbsp;&nbsp;Expert Mode</span><span class="kc-value" id="toaExp">0</span></div>
+    <div class="kc-line"><span class="kc-label">The Fractured Archive</span><span class="kc-value" id="fa">0</span></div>
 
     <div class="total-row"><span class="kc-label">Total Raid KC</span><span class="kc-value" id="total">0</span></div>
   </div>
@@ -465,8 +466,6 @@
           <th>Raid KC</th>
           <th>Coll. Log</th>
           <th>CA's</th>
-          <th>Events</th>
-          <th>Splits</th>
         </tr>
       </thead>
       <tbody id="ranksBody"></tbody>
@@ -499,34 +498,31 @@
   const rankSelect = document.getElementById('rankSelect');
 
   // Requirement thresholds transcribed from the clan's rank chart.
-  // null = no requirement (auto-met). untracked: true = not derivable from
-  // the Wise Old Man API (combat achievement tier, events attended, gp splits).
+  // null = no requirement (auto-met).
   const RANKS = [
-    { name: 'Dogsbody',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null, events: null, splits: null },
-    { name: 'Adventurer', totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null, events: null, splits: null },
-    { name: 'Recruit',    totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null, events: null, splits: null },
-    { name: 'Corporal',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null, events: null, splits: null },
-    { name: 'Sergeant',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null, events: null, splits: null },
-    { name: 'Cadet',      totalLevel: 1800, combatLevel: 110, ehp: 100,  ehb: 25,   raidKc: 15,   collectionLog: 100, cas: 'Medium', events: 2, splits: '10M+' },
-    { name: 'Lieutenant', totalLevel: 1900, combatLevel: 115, ehp: 200,  ehb: 75,   raidKc: 25,   collectionLog: 150, cas: 'Medium', events: 2, splits: '25M+' },
-    { name: 'Proselyte',  totalLevel: 1950, combatLevel: 115, ehp: 250,  ehb: 125,  raidKc: 50,   collectionLog: 200, cas: 'Medium', events: 3, splits: '50M+' },
-    { name: 'Captain',    totalLevel: 2000, combatLevel: 115, ehp: 300,  ehb: 175,  raidKc: 75,   collectionLog: 250, cas: 'Hard',   events: 3, splits: '100M+' },
-    { name: 'Major',      totalLevel: 2050, combatLevel: 120, ehp: 350,  ehb: 225,  raidKc: 100,  collectionLog: 300, cas: 'Hard',   events: 4, splits: '150M+' },
-    { name: 'General',    totalLevel: 2100, combatLevel: 120, ehp: 400,  ehb: 300,  raidKc: 125,  collectionLog: 350, cas: 'Hard',   events: 4, splits: '250M+' },
-    { name: 'Master',     totalLevel: 2150, combatLevel: 120, ehp: 450,  ehb: 375,  raidKc: 175,  collectionLog: 400, cas: 'Elite',  events: 5, splits: '350M+' },
-    { name: 'Officer',    totalLevel: 2200, combatLevel: 125, ehp: 550,  ehb: 450,  raidKc: 275,  collectionLog: 450, cas: 'Elite',  events: 5, splits: '500M+' },
-    { name: 'Commander',  totalLevel: 2250, combatLevel: 125, ehp: 650,  ehb: 600,  raidKc: 400,  collectionLog: 500, cas: 'Elite',  events: 6, splits: '600M+' },
-    { name: 'Colonel',    totalLevel: 2300, combatLevel: 125, ehp: 750,  ehb: 800,  raidKc: 550,  collectionLog: 550, cas: 'Elite',  events: 6, splits: '700M+' },
-    { name: 'Brigadier',  totalLevel: 2325, combatLevel: 126, ehp: 850,  ehb: 1000, raidKc: 750,  collectionLog: 650, cas: 'Master', events: 7, splits: '850M+' },
-    { name: 'Admiral',    totalLevel: 2350, combatLevel: 126, ehp: 1000, ehb: 1200, raidKc: 1000, collectionLog: 750, cas: 'Master', events: 7, splits: '1B+' },
+    { name: 'Dogsbody',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null },
+    { name: 'Adventurer', totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null },
+    { name: 'Recruit',    totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null },
+    { name: 'Corporal',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null },
+    { name: 'Sergeant',   totalLevel: 1800, combatLevel: 110, ehp: null, ehb: null, raidKc: null, collectionLog: null, cas: null },
+    { name: 'Cadet',      totalLevel: 1800, combatLevel: 110, ehp: 100,  ehb: 25,   raidKc: 15,   collectionLog: 100, cas: 'Medium' },
+    { name: 'Lieutenant', totalLevel: 1900, combatLevel: 115, ehp: 200,  ehb: 75,   raidKc: 25,   collectionLog: 150, cas: 'Medium' },
+    { name: 'Proselyte',  totalLevel: 1950, combatLevel: 115, ehp: 250,  ehb: 125,  raidKc: 50,   collectionLog: 200, cas: 'Medium' },
+    { name: 'Captain',    totalLevel: 2000, combatLevel: 115, ehp: 300,  ehb: 175,  raidKc: 75,   collectionLog: 250, cas: 'Hard' },
+    { name: 'Major',      totalLevel: 2050, combatLevel: 120, ehp: 350,  ehb: 225,  raidKc: 100,  collectionLog: 300, cas: 'Hard' },
+    { name: 'General',    totalLevel: 2100, combatLevel: 120, ehp: 400,  ehb: 300,  raidKc: 125,  collectionLog: 350, cas: 'Hard' },
+    { name: 'Master',     totalLevel: 2150, combatLevel: 120, ehp: 450,  ehb: 375,  raidKc: 175,  collectionLog: 400, cas: 'Elite' },
+    { name: 'Officer',    totalLevel: 2200, combatLevel: 125, ehp: 550,  ehb: 450,  raidKc: 275,  collectionLog: 450, cas: 'Elite' },
+    { name: 'Commander',  totalLevel: 2250, combatLevel: 125, ehp: 650,  ehb: 600,  raidKc: 400,  collectionLog: 500, cas: 'Elite' },
+    { name: 'Colonel',    totalLevel: 2300, combatLevel: 125, ehp: 750,  ehb: 800,  raidKc: 550,  collectionLog: 550, cas: 'Elite' },
+    { name: 'Brigadier',  totalLevel: 2325, combatLevel: 126, ehp: 850,  ehb: 1000, raidKc: 750,  collectionLog: 650, cas: 'Master' },
+    { name: 'Admiral',    totalLevel: 2350, combatLevel: 126, ehp: 1000, ehb: 1200, raidKc: 1000, collectionLog: 750, cas: 'Master' },
   ];
 
-  // Columns checkable purely from WOM stats. Anything else (event
-  // attendance, gp splits) can't be verified here. Combat Achievement tier
-  // is fetched separately from RuneProfile (falls back to N/A if unavailable).
+  // Columns checkable purely from WOM stats. Combat Achievement tier is
+  // fetched separately from RuneProfile (falls back to unverified if unavailable).
   const NUMERIC_COLS = ['totalLevel', 'combatLevel', 'ehp', 'ehb', 'raidKc', 'collectionLog'];
-  const UNTRACKED_COLS = ['events', 'splits'];
-  const ALL_REQ_COLS = NUMERIC_COLS.concat(['cas', 'events', 'splits']);
+  const ALL_REQ_COLS = NUMERIC_COLS.concat(['cas']);
   const TIER_ORDER = { Easy: 1, Medium: 2, Hard: 3, Elite: 4, Master: 5, Grandmaster: 6 };
   const REQUIRED_TO_ADVANCE = 5;
 
@@ -555,8 +551,8 @@
   }
 
   // Breaks a single rank down into its specified (non-N/A) requirements,
-  // each tagged 'met' | 'unmet' | 'unverified' (events/splits, and CA tier
-  // when RuneProfile couldn't be reached, are never provably met from here).
+  // each tagged 'met' | 'unmet' | 'unverified' (CA tier is 'unverified' when
+  // RuneProfile couldn't be reached).
   function getRankBreakdown(stats, rank) {
     return ALL_REQ_COLS
       .filter(col => rank[col] !== null && rank[col] !== undefined)
@@ -564,21 +560,16 @@
         if (NUMERIC_COLS.includes(col)) {
           return { col, req: rank[col], state: meetsNumeric(stats[col], rank[col]) ? 'met' : 'unmet' };
         }
-        if (col === 'cas') {
-          if (!stats.cas) return { col, req: rank[col], state: 'unverified' };
-          return { col, req: rank[col], state: meetsTier(stats.cas, rank[col]) ? 'met' : 'unmet' };
-        }
-        // events / splits: never checkable from any API here
-        return { col, req: rank[col], state: 'unverified' };
+        // cas
+        if (!stats.cas) return { col, req: rank[col], state: 'unverified' };
+        return { col, req: rank[col], state: meetsTier(stats.cas, rank[col]) ? 'met' : 'unmet' };
       });
   }
 
   // A rank is (provisionally) reached once at least REQUIRED_TO_ADVANCE of its
   // *specified* requirements are definitively met — or all of them, if it
-  // specifies fewer than that (e.g. the entry-level ranks). Requirements we
-  // can't check (events, splits, unverified CA) never count toward "met" here,
-  // so this is a conservative floor — a player could genuinely qualify higher
-  // once their own event/split totals are counted in.
+  // specifies fewer than that (e.g. the entry-level ranks). An unverified CA
+  // tier never counts toward "met" here, so this is a conservative floor.
   function computeQualifyingIndex(stats) {
     let qualifyingIndex = -1;
     for (let i = 0; i < RANKS.length; i++) {
@@ -636,14 +627,6 @@
       }
       tr.appendChild(caTd);
 
-      UNTRACKED_COLS.forEach(col => {
-        const td = document.createElement('td');
-        const val = r[col];
-        td.textContent = val === null || val === undefined ? 'N/A' : val;
-        td.classList.add('untracked');
-        tr.appendChild(td);
-      });
-
       ranksBody.appendChild(tr);
     });
 
@@ -691,8 +674,7 @@
     } else if (activeIndex >= 0) {
       ranksNote.innerHTML = 'Best guess: <strong>' + RANKS[activeIndex].name + '</strong> \u2014 meeting at least ' +
         REQUIRED_TO_ADVANCE + ' of a rank\u2019s requirements is enough to hold it, not all of them. ' +
-        'This guess only counts what\u2019s checkable here (levels, EHP/EHB, Raid KC, Collection Log, CA tier); ' +
-        'it can\u2019t see Events attended or gp Splits, so you may genuinely qualify for a higher rank once those count. ' +
+        'If your CA tier couldn\u2019t be verified (no RuneProfile account), it isn\u2019t counted here, so you may qualify for a higher rank. ' +
         '<strong>Click any rank below</strong> (or use the dropdown above on mobile) to see exactly what it needs and what you\u2019re missing.';
     } else {
       ranksNote.innerHTML = 'None of the checkable requirements are fully met yet. ' +
@@ -710,13 +692,10 @@
     raidKc: 'Raid KC',
     collectionLog: 'Collection Log',
     cas: 'CA Tier',
-    events: 'Events',
-    splits: 'Splits',
   };
 
   function formatActual(col, stats) {
     if (col === 'cas') return stats.cas || '\u2014';
-    if (col === 'events' || col === 'splits') return '?';
     const val = stats[col];
     if (col === 'ehp' || col === 'ehb') return val.toFixed(1);
     return val.toLocaleString();
@@ -751,11 +730,7 @@
 
   function renderBreakdownInto(container, stats, rank) {
     getRankBreakdown(stats, rank).forEach(({ col, req, state }) => {
-      const hint = (col === 'events' || col === 'splits')
-        ? req + ' needed \u2014 not visible here, check manually'
-        : col === 'cas'
-          ? req + ' needed \u2014 no RuneProfile data found'
-          : undefined;
+      const hint = col === 'cas' ? req + ' needed \u2014 no RuneProfile data found' : undefined;
       container.appendChild(
         buildReqRow(COL_LABELS[col], formatActual(col, stats), formatReq(col, req), state, hint)
       );
@@ -807,6 +782,7 @@
     tobHm: document.getElementById('tobHm'),
     toa: document.getElementById('toa'),
     toaExp: document.getElementById('toaExp'),
+    fa: document.getElementById('fa'),
     total: document.getElementById('total'),
   };
 
@@ -866,7 +842,8 @@
       const tobHm = kc(bosses, 'theatre_of_blood_hard_mode');
       const toa = kc(bosses, 'tombs_of_amascut');
       const toaExp = kc(bosses, 'tombs_of_amascut_expert');
-      const total = cox + coxCm + tob + tobHm + toa + toaExp;
+      const fa = kc(bosses, 'the_fractured_archive');
+      const total = cox + coxCm + tob + tobHm + toa + toaExp + fa;
 
       els.playerName.textContent = data.displayName || username;
       els.playerMeta.textContent = 'Combat level ' + (data.combatLevel ?? '?') +
@@ -879,6 +856,7 @@
       els.tobHm.textContent = tobHm;
       els.toa.textContent = toa;
       els.toaExp.textContent = toaExp;
+      els.fa.textContent = fa;
       els.total.textContent = total;
 
       results.classList.add('visible');
